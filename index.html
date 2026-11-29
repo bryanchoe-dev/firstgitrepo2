@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바나나 아일랜드</title>
+<meta name="description" content="한국어로 말하면 영어 청크로 들려주고, 따라 말하면 모험이 진행되는 말하기 중심 영어 학습 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fffaf0; --bg-2:#fff3d6; --surface:#ffffff; --ink:#2b2416; --ink-2:#6b5f48;
+  --line:#efe2c2; --banana:#ffd23f; --banana-deep:#e8a800; --leaf:#2f9e5b; --leaf-soft:#e3f5ea;
+  --sea:#1f8fbf; --sea-soft:#e2f3fa; --berry:#d9485f; --shadow:0 10px 30px rgba(120,90,20,.12);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16130d; --bg-2:#1f1a10; --surface:#231e14; --ink:#f6eedb; --ink-2:#bcae8e;
+    --line:#3a311f; --banana:#ffd23f; --banana-deep:#ffc21a; --leaf:#5cc887; --leaf-soft:#1c3226;
+    --sea:#5bbde6; --sea-soft:#13303d; --berry:#ff7488; --shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16130d; --bg-2:#1f1a10; --surface:#231e14; --ink:#f6eedb; --ink-2:#bcae8e;
+  --line:#3a311f; --banana:#ffd23f; --banana-deep:#ffc21a; --leaf:#5cc887; --leaf-soft:#1c3226;
+  --sea:#5bbde6; --sea-soft:#13303d; --berry:#ff7488; --shadow:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+h1,h2,h3{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;line-height:1.25;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.en{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;font-weight:600}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:"Jua";font-size:1.3rem;display:flex;gap:8px;align-items:center;text-decoration:none}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:.95rem}
+nav ul a{text-decoration:none;color:var(--ink-2)}
+nav ul a:hover{color:var(--ink)}
+@media (max-width:720px){nav ul{display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--banana);color:#2b2416;box-shadow:0 6px 0 var(--banana-deep)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 3px 0 var(--banana-deep)}
+.btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn-sm{padding:8px 14px;font-size:.9rem}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 80% -10%,var(--bg-2),transparent),var(--bg);padding:64px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+.eyebrow{display:inline-block;background:var(--leaf-soft);color:var(--leaf);font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem)}
+.hero h1 mark{background:linear-gradient(transparent 60%,var(--banana) 60%);color:inherit;padding:0 4px}
+.hero p.lead{font-size:1.15rem;color:var(--ink-2);margin:18px 0 28px;max-width:34em}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap}
+.stats b{display:block;font-family:"Jua";font-size:1.6rem}
+.stats span{color:var(--ink-2);font-size:.9rem}
+
+.island{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;margin:0 auto}
+.island svg{width:100%;height:100%}
+.bubble{position:absolute;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);font-size:.9rem;max-width:62%}
+.bubble.b1{top:6%;left:0;animation:float 4s ease-in-out infinite}
+.bubble.b2{bottom:10%;right:0;animation:float 4s ease-in-out infinite 1.5s}
+.bubble small{display:block;color:var(--ink-2);font-size:.75rem}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+section{padding:72px 0}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 40px}
+.sec-head h2{font-size:clamp(1.8rem,4.5vw,2.5rem)}
+.sec-head p{color:var(--ink-2);margin-top:10px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.step .num{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:"Jua";font-size:1.3rem;margin-bottom:14px}
+.step:nth-child(1) .num{background:var(--bg-2);color:var(--banana-deep)}
+.step:nth-child(2) .num{background:var(--sea-soft);color:var(--sea)}
+.step:nth-child(3) .num{background:var(--leaf-soft);color:var(--leaf)}
+.step h3{font-size:1.3rem;margin-bottom:8px}
+.step p{color:var(--ink-2);margin:0}
+.example{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg-2);font-size:.92rem}
+.chunk{display:inline-block;background:var(--banana);color:#2b2416;border-radius:8px;padding:1px 8px;margin:2px 2px}
+
+/* map */
+.map{background:var(--sea-soft)}
+.rooms{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media (max-width:900px){.rooms{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.rooms{grid-template-columns:1fr}}
+.room{background:var(--surface);border-radius:var(--radius);padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;position:relative}
+.room .tag{font-size:.75rem;font-weight:700;color:var(--ink-2)}
+.room .icon{font-size:2rem}
+.room h3{font-size:1.25rem}
+.room .line{font-size:.88rem;background:var(--bg-2);border-radius:10px;padding:8px 10px}
+.room .task{font-size:.85rem;color:var(--ink-2)}
+.lvl{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}
+.lvl i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--banana-deep))}
+.lvl-label{font-size:.75rem;color:var(--ink-2);display:flex;justify-content:space-between}
+
+/* demo */
+.demo-grid{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+@media (max-width:860px){.demo-grid{grid-template-columns:1fr}}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.game-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);gap:10px;flex-wrap:wrap}
+.progress{display:flex;gap:6px}
+.progress span{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);font-size:1rem;opacity:.45}
+.progress span.on{opacity:1;border-color:var(--banana-deep)}
+.progress span.done{opacity:1;background:var(--leaf-soft)}
+.inv{font-size:.9rem;color:var(--ink-2);display:flex;gap:12px}
+.log{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-height:460px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.95rem;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.msg.narr{align-self:center;background:transparent;color:var(--ink-2);font-style:italic;text-align:center;max-width:95%}
+.msg.npc{align-self:flex-start;background:var(--bg-2);border-bottom-left-radius:4px}
+.msg.npc b{display:block;font-size:.78rem;color:var(--ink-2);font-weight:700}
+.msg.coach{align-self:flex-start;background:var(--sea-soft);border-bottom-left-radius:4px}
+.msg.good{align-self:flex-start;background:var(--leaf-soft);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--banana);color:#2b2416;border-bottom-right-radius:4px}
+.msg .say{background:none;border:0;cursor:pointer;font-size:1rem;padding:0 0 0 6px;vertical-align:middle}
+.choices{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 10px}
+.choice{font:inherit;font-size:.85rem;border:1px dashed var(--banana-deep);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.choice:hover{background:var(--bg-2)}
+.input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.input-row input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.input-row input:focus{outline:none;border-color:var(--banana-deep)}
+.iconbtn{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1.15rem}
+.iconbtn.rec{background:var(--berry);color:#fff;border-color:var(--berry);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--berry) 25%,transparent)}}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{font-size:1.1rem;margin-bottom:8px}
+.card ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:.9rem}
+.target{font-size:1.05rem}
+.target .ko{display:block;color:var(--ink-2);font-size:.88rem;margin-top:4px}
+
+/* sample */
+.sample{background:var(--bg-2)}
+.script{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.script .row{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:start}
+.script .who{font-weight:700;font-size:.85rem;padding-top:10px;color:var(--ink-2);text-align:right}
+.script .row .msg{max-width:100%;animation:none}
+
+/* endings + levels */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.ending{border-radius:var(--radius);padding:26px;border:1px solid var(--line);background:var(--surface)}
+.ending .icon{font-size:2.4rem}
+.ending h3{font-size:1.4rem;margin:8px 0}
+.ending p{color:var(--ink-2);margin:0}
+.ladder{display:flex;flex-direction:column;gap:10px;max-width:720px;margin:0 auto}
+.rung{display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.rung .r{font-family:"Jua";color:var(--ink-2)}
+.rung .bar{font-size:.95rem}
+.rung .bar small{display:block;color:var(--ink-2);font-size:.78rem}
+
+.cta{text-align:center;background:var(--banana);color:#2b2416;border-radius:28px;padding:56px 20px;margin:0 16px}
+.cta h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+.cta p{margin:10px 0 24px}
+.cta .btn-primary{background:#2b2416;color:var(--banana);box-shadow:0 6px 0 #000}
+footer{padding:40px 0;text-align:center;color:var(--ink-2);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">🍌 바나나 아일랜드</a>
+    <ul>
+      <li><a href="#how">학습 방법</a></li>
+      <li><a href="#map">섬 지도</a></li>
+      <li><a href="#play">체험하기</a></li>
+      <li><a href="#levels">레벨</a></li>
+    </ul>
+    <a class="btn btn-primary btn-sm" href="#play">지금 플레이</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">말하기로 진행하는 영어 어드벤처</span>
+      <h1>한국어로 말하면,<br><mark>영어로 모험</mark>이 시작돼요</h1>
+      <p class="lead">배를 타고 바나나 섬에 도착한 여행자가 되어 보세요. 하고 싶은 말을 한국어로 말하면 게임이 영어로 바꿔 <b>청크 단위</b>로 들려주고, 따라 말하면 이야기가 앞으로 나아갑니다. 목표는 단 하나, <b>황금 바나나</b>를 찾아 마을에 가져다주는 것!</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#play">🎙️ 무료로 체험하기</a>
+        <a class="btn btn-ghost" href="#how">어떻게 배우나요?</a>
+      </div>
+      <div class="stats">
+        <div><b>5개의 방</b><span>선착장 → 마을</span></div>
+        <div><b>약 100단어</b><span>초급에서 출발</span></div>
+        <div><b>2가지 엔딩</b><span>선택이 결과를 바꿔요</span></div>
+      </div>
+    </div>
+    <div class="island" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="190" fill="var(--sea-soft)"/>
+        <path d="M30 250 Q100 230 160 250 T290 250 T380 250" stroke="var(--sea)" stroke-width="3" fill="none" opacity=".35"/>
+        <path d="M40 290 Q110 270 170 290 T300 290 T370 290" stroke="var(--sea)" stroke-width="3" fill="none" opacity=".25"/>
+        <ellipse cx="200" cy="265" rx="140" ry="40" fill="#f3d58b"/>
+        <path d="M205 262 Q195 190 215 120" stroke="#8a5a2b" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <g fill="var(--leaf)">
+          <path d="M215 120 Q260 95 300 125 Q255 115 215 125Z"/>
+          <path d="M215 120 Q175 85 125 110 Q175 108 215 126Z"/>
+          <path d="M215 118 Q240 70 280 70 Q245 90 218 124Z"/>
+          <path d="M215 118 Q190 70 150 65 Q185 90 213 124Z"/>
+        </g>
+        <g>
+          <path d="M222 130 q10 18 -2 32 q4 -16 -6 -30z" fill="#ffd23f" stroke="#e8a800" stroke-width="2"/>
+          <path d="M208 132 q-6 20 6 32 q-10 -14 -2 -30z" fill="#ffd23f" stroke="#e8a800" stroke-width="2"/>
+        </g>
+        <g transform="translate(70 285)">
+          <path d="M0 0 h70 l-10 18 h-50z" fill="#b5723b"/>
+          <path d="M35 0 v-40 l25 30z" fill="#fff" stroke="var(--line)"/>
+        </g>
+        <circle cx="300" cy="80" r="26" fill="var(--banana)" opacity=".9"/>
+      </svg>
+      <div class="bubble b1"><small>뱃사공</small><span class="en">Welcome! Do you like bananas?</span></div>
+      <div class="bubble b2"><small>나</small><span class="en">Yes, I like bananas.</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>말하고, 듣고, 따라 하면 끝</h2>
+      <p>문법 설명 대신, 꼭 필요한 순간에 꼭 필요한 문장을 입으로 익혀요.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>한국어로 말하기</h3>
+        <p>캐릭터의 질문에 하고 싶은 말을 편하게 한국어로 말해요.</p>
+        <div class="example">🗣️ “바나나를 줘요”</div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>청크로 듣기</h3>
+        <p>게임이 영어로 바꿔 의미 덩어리(청크)로 끊어서 들려줘요.</p>
+        <div class="example en"><span class="chunk">Give me</span> / <span class="chunk">a banana.</span></div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>따라 말하면 진행</h3>
+        <p>영어로 따라 말하면 문이 열리고, 아이템을 얻고, 이야기가 이어져요.</p>
+        <div class="example">✅ <span class="en">Give me a banana.</span> → 🍌 획득!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="map" id="map">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>섬을 가로지르는 5개의 방</h2>
+      <p>방을 하나 지날 때마다 문장이 조금씩 길어져요. 초급으로 시작해 마을에 닿을 즈음엔 중급 문장을 말하고 있을 거예요.</p>
+    </div>
+    <div class="rooms">
+      <div class="room">
+        <span class="tag">ROOM 1</span><span class="icon">⛵</span><h3>선착장</h3>
+        <div class="line en">“Welcome! Do you like bananas?”</div>
+        <div class="task">Yes라고 답하면 시장으로, No라고 답하면 뱃사공이 이유를 물어요.</div>
+        <div class="lvl-label"><span>초급</span><span>3–4단어</span></div><div class="lvl"><i style="width:20%"></i></div>
+      </div>
+      <div class="room">
+        <span class="tag">ROOM 2</span><span class="icon">🛒</span><h3>시장</h3>
+        <div class="line en">“Which do you want?”</div>
+        <div class="task">“Give me a yellow banana.”라고 말해야 바나나를 얻어요.</div>
+        <div class="lvl-label"><span>초급</span><span>5–6단어</span></div><div class="lvl"><i style="width:40%"></i></div>
+      </div>
+      <div class="room">
+        <span class="tag">ROOM 3</span><span class="icon">🐒</span><h3>숲</h3>
+        <div class="line en">“I am hungry. Do you have a banana?”</div>
+        <div class="task">바나나를 줄지 정하고 이유를 말해요. 주면 지도를, 안 주면 먼 길로.</div>
+        <div class="lvl-label"><span>초중급</span><span>이유 말하기</span></div><div class="lvl"><i style="width:60%"></i></div>
+      </div>
+      <div class="room">
+        <span class="tag">ROOM 4</span><span class="icon">🌉</span><h3>강</h3>
+        <div class="line en">“How many bananas do you have?”</div>
+        <div class="task">가진 바나나 개수를 정확히 말해야 다리를 건널 수 있어요.</div>
+        <div class="lvl-label"><span>중급</span><span>수량 표현</span></div><div class="lvl"><i style="width:80%"></i></div>
+      </div>
+      <div class="room">
+        <span class="tag">ROOM 5</span><span class="icon">🏡</span><h3>마을</h3>
+        <div class="line en">“Here is the golden banana.”</div>
+        <div class="task">지금까지의 선택에 따라 두 가지 엔딩 중 하나를 만나요.</div>
+        <div class="lvl-label"><span>중급</span><span>긴 문장</span></div><div class="lvl"><i style="width:100%"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>직접 섬에 들어가 보세요</h2>
+      <p>한국어로 입력하면 영어 청크 힌트를 들려주고, 영어로 입력하거나 🎙️로 말하면 다음 장면으로 넘어가요.</p>
+    </div>
+    <div class="demo-grid">
+      <div class="game">
+        <div class="game-top">
+          <div class="progress" id="progress">
+            <span title="선착장">⛵</span><span title="시장">🛒</span><span title="숲">🐒</span><span title="강">🌉</span><span title="마을">🏡</span>
+          </div>
+          <div class="inv"><span>🍌 <b id="invBanana">0</b></span><span id="invMap" hidden>🗺️ 지도</span></div>
+        </div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+        <form class="input-row" id="form" autocomplete="off">
+          <button type="button" class="iconbtn" id="mic" title="영어로 말하기" aria-label="영어로 말하기">🎙️</button>
+          <input id="input" placeholder="한국어 또는 영어로 말해 보세요" aria-label="답변 입력">
+          <button class="iconbtn" type="submit" title="보내기" aria-label="보내기">➤</button>
+        </form>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h3>🎯 지금 말할 문장</h3>
+          <div class="target" id="target"><span class="en">—</span></div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="hintBtn" type="button">💡 청크 힌트</button>
+            <button class="btn btn-ghost btn-sm" id="restartBtn" type="button">↺ 처음부터</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>플레이 팁</h3>
+          <ul>
+            <li>막히면 한국어로 그냥 말해 보세요. 게임이 청크로 끊어 다시 들려줘요.</li>
+            <li>🔊 버튼을 누르면 문장을 다시 들을 수 있어요.</li>
+            <li>🎙️ 음성 인식은 Chrome·Edge에서 가장 잘 동작해요.</li>
+            <li>점선 버튼은 예시 답변이에요. 눌러서 입력칸에 넣을 수 있어요.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sample">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>샘플 플레이: 시장에서</h2>
+      <p>정답을 몰라도 괜찮아요. 한국어로 말하면 게임이 길을 알려줘요.</p>
+    </div>
+    <div class="script">
+      <div class="row"><div class="who">게임</div><div class="msg npc en">You are at the market. The seller says, “Which do you want?”</div></div>
+      <div class="row"><div class="who">학습자</div><div class="msg me">(한국어) 노란 바나나 주세요.</div></div>
+      <div class="row"><div class="who">게임</div><div class="msg coach">Say it in English. <span class="en"><span class="chunk">Give me</span> / <span class="chunk">a yellow banana.</span></span></div></div>
+      <div class="row"><div class="who">학습자</div><div class="msg me en">Give me a yellow banana.</div></div>
+      <div class="row"><div class="who">게임</div><div class="msg good en">Good! Here is your banana. Now go to the forest.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>선택이 엔딩을 바꿔요</h2>
+      <p>숲에서 배고픈 원숭이를 만났을 때, 당신은 어떤 여행자인가요?</p>
+    </div>
+    <div class="two">
+      <div class="ending">
+        <div class="icon">🤝</div>
+        <h3>나눔 엔딩</h3>
+        <p class="en" style="color:var(--ink)">“You are a kind traveler. Here is the golden banana.”</p>
+        <p>원숭이에게 바나나를 나눠 준 여행자는 지름길 지도를 얻고, 마을 사람들과 황금 바나나 축제를 열어요.</p>
+      </div>
+      <div class="ending">
+        <div class="icon">🎒</div>
+        <h3>혼자 간직한 엔딩</h3>
+        <p class="en" style="color:var(--ink)">“You found the golden banana. But you walked alone.”</p>
+        <p>바나나를 지킨 여행자는 먼 길을 돌아 마을에 도착해요. 황금 바나나는 얻지만, 다음엔 다른 선택을 해 보고 싶어질지도요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="levels" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>방마다 한 뼘씩 길어지는 문장</h2>
+      <p>초급 단어 약 100개로 시작해, 같은 단어로 더 긴 문장을 만드는 힘을 길러요.</p>
+    </div>
+    <div class="ladder">
+      <div class="rung"><span class="r">선착장</span><span class="bar en">Yes, I like bananas.<small>좋아하는 것 말하기</small></span></div>
+      <div class="rung"><span class="r">시장</span><span class="bar en">Give me a yellow banana.<small>요청하기 · 색깔 형용사</small></span></div>
+      <div class="rung"><span class="r">숲</span><span class="bar en">Here you are, because you are hungry.<small>주고받기 · 이유 말하기</small></span></div>
+      <div class="rung"><span class="r">강</span><span class="bar en">I have two bananas in my bag.<small>수량 · 장소 표현</small></span></div>
+      <div class="rung"><span class="r">마을</span><span class="bar en">Thank you. I want to share it with everyone.<small>감사 · 의지 표현</small></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <h2>황금 바나나가 기다리고 있어요</h2>
+  <p>지금 배에서 내려 첫 문장을 말해 보세요.</p>
+  <a class="btn btn-primary" href="#play">🍌 모험 시작하기</a>
+</div>
+
+<footer>© 2026 바나나 아일랜드 · 말하기로 배우는 영어 어드벤처</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const log = $('#log'), choicesEl = $('#choices'), input = $('#input'), targetEl = $('#target');
+  const hasHangul = s => /[ㄱ-힝]/.test(s);
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim();
+  const has = (s, ...words) => words.every(w => new RegExp('\\b' + w + '\\b').test(s));
+
+  // ---------- speech ----------
+  function speak(text, rate = 0.9) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = rate;
+    speechSynthesis.speak(u);
+  }
+  function speakChunks(chunks) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c); u.lang = 'en-US'; u.rate = 0.75; speechSynthesis.speak(u); });
+  }
+
+  // ---------- UI helpers ----------
+  function add(kind, html, opts = {}) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + kind;
+    d.innerHTML = (opts.who ? `<b>${opts.who}</b>` : '') + html;
+    if (opts.speak) {
+      const b = document.createElement('button');
+      b.className = 'say'; b.type = 'button'; b.textContent = '🔊'; b.title = '다시 듣기';
+      b.onclick = () => speak(opts.speak);
+      d.appendChild(b);
+    }
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  const chunkHtml = chunks => '<span class="en">' + chunks.map(c => `<span class="chunk">${c}</span>`).join(' / ') + '</span>';
+
+  // ---------- game state ----------
+  let st, node;
+  const NODES = {
+    dock: {
+      room: 0,
+      enter() {
+        add('narr', 'You are on the island. It is morning. The boat is behind you.');
+        npc('뱃사공 Boatman', 'Welcome! Do you like bananas?');
+      },
+      target: { en: 'Yes, I like bananas.', ko: '네, 저는 바나나를 좋아해요.', chunks: ['Yes,', 'I like', 'bananas.'] },
+      choices: ['Yes, I like bananas.', "No, I don't like bananas."],
+      handle(s) {
+        if (/^no\b/.test(s) || has(s, "don't") || has(s, 'not')) {
+          add('npc', 'Oh? Why not? Tell me why.', { who: '뱃사공 Boatman', speak: 'Oh? Why not? Tell me why.' });
+          return go('dockWhy', false);
+        }
+        if (has(s, 'yes') && has(s, 'like') || has(s, 'i', 'like', 'banana')) {
+          good('Great! The market is that way. Go and find a banana!');
+          return go('market');
+        }
+        return false;
+      }
+    },
+    dockWhy: {
+      room: 0,
+      target: { en: 'Because they are too sweet.', ko: '왜냐하면 너무 달아서요.', chunks: ['Because', 'they are', 'too sweet.'] },
+      choices: ['Because they are too sweet.', 'Because I like apples.'],
+      handle(s) {
+        if (has(s, 'because')) {
+          good('I see! But the island needs your help. Go to the market.');
+          return go('market');
+        }
+        return false;
+      }
+    },
+    market: {
+      room: 1,
+      enter() {
+        add('narr', 'You are at the market. Many fruits are on the table.');
+        npc('상인 Seller', 'I have yellow bananas and green bananas. Which do you want?');
+      },
+      target: { en: 'Give me a yellow banana.', ko: '노란 바나나 주세요.', chunks: ['Give me', 'a yellow banana.'] },
+      choices: ['Give me a yellow banana.', 'Give me a green banana.'],
+      handle(s) {
+        if (has(s, 'green')) { coach('Green bananas are not ready yet. Try the yellow one!', this.target.chunks); return true; }
+        if (has(s, 'give', 'me', 'yellow', 'banana')) {
+          st.bananas = 2; inv();
+          good('Good! Here is your banana. And one more, for free! Now go to the forest.');
+          return go('forest');
+        }
+        if (has(s, 'yellow') || has(s, 'banana')) { coach('Almost! Say the whole sentence.', this.target.chunks); return true; }
+        return false;
+      }
+    },
+    forest: {
+      room: 2,
+      enter() {
+        add('narr', 'You walk into the forest. A small monkey looks at you.');
+        npc('원숭이 Monkey', 'I am hungry. Do you have a banana?');
+      },
+      target: { en: 'Yes. Here you are, because you are hungry.', ko: '응. 여기 있어, 배고프니까.', chunks: ['Yes.', 'Here you are,', 'because', 'you are hungry.'] },
+      choices: ['Yes. Here you are, because you are hungry.', 'No, sorry. I need it for the village.'],
+      handle(s) {
+        const no = /^no\b/.test(s) || has(s, 'sorry') || has(s, 'need');
+        if (no) {
+          if (!has(s, 'because') && !has(s, 'need')) { coach('Tell the monkey why.', ['No, sorry.', 'I need it', 'for the village.']); return true; }
+          st.shared = false;
+          add('npc', 'Okay... Then you must take the long road.', { who: '원숭이 Monkey', speak: 'Okay. Then you must take the long road.' });
+          return go('longRoad');
+        }
+        if (has(s, 'here you are') || has(s, 'yes') || has(s, 'take')) {
+          if (!has(s, 'because')) { coach('Nice! Now add a reason with “because”.', this.target.chunks.slice(1)); return true; }
+          st.shared = true; st.bananas -= 1; st.map = true; inv();
+          add('good', 'Thank you! Here is a map. It shows the way to the river.', { speak: 'Thank you! Here is a map. It shows the way to the river.' });
+          return go('river');
+        }
+        return false;
+      }
+    },
+    longRoad: {
+      room: 2,
+      enter() {
+        add('narr', 'The road is long. You meet an old woman with a basket.');
+        npc('할머니 Old woman', 'Are you lost, traveler?');
+      },
+      target: { en: 'Yes, I am lost. Where is the river?', ko: '네, 길을 잃었어요. 강은 어디예요?', chunks: ['Yes,', 'I am lost.', 'Where is', 'the river?'] },
+      choices: ['Yes, I am lost. Where is the river?'],
+      handle(s) {
+        if (has(s, 'where') && has(s, 'river')) {
+          good('Go straight and turn left. The river is there.');
+          return go('river');
+        }
+        if (has(s, 'lost')) { coach('Good! Now ask where the river is.', ['Where is', 'the river?']); return true; }
+        return false;
+      }
+    },
+    river: {
+      room: 3,
+      enter() {
+        add('narr', 'You arrive at a wide river. A bridge keeper stands by the bridge.');
+        npc('다리지기 Bridge keeper', 'How many bananas do you have?');
+      },
+      get target() {
+        const n = st.bananas === 1 ? 'one banana' : 'two bananas';
+        return { en: `I have ${n} in my bag.`, ko: `가방에 바나나가 ${st.bananas === 1 ? '한' : '두'} 개 있어요.`, chunks: ['I have', n, 'in my bag.'] };
+      },
+      get choices() { return ['I have one banana in my bag.', 'I have two bananas in my bag.']; },
+      handle(s) {
+        const said = has(s, 'one') || has(s, '1') ? 1 : has(s, 'two') || has(s, '2') ? 2 : has(s, 'three') || has(s, '3') ? 3 : has(s, 'zero') || has(s, '0') ? 0 : null;
+        if (said === null) return false;
+        if (said !== st.bananas) { coach('Hmm, check your bag again! 🍌 Count your bananas.', this.target.chunks); return true; }
+        if (!has(s, 'have')) { coach('Right number! Say it in a full sentence.', this.target.chunks); return true; }
+        good('Correct! You may cross the bridge. The village is near.');
+        return go('village');
+      }
+    },
+    village: {
+      room: 4,
+      enter() {
+        add('narr', 'You reach the village. Everyone comes out to see you.');
+        if (st.shared) npc('촌장 Chief', 'You are a kind traveler. Here is the golden banana.');
+        else npc('촌장 Chief', 'You came a long way. Here is the golden banana.');
+      },
+      get target() {
+        return st.shared
+          ? { en: 'Thank you. I want to share it with everyone.', ko: '고마워요. 모두와 함께 나누고 싶어요.', chunks: ['Thank you.', 'I want to', 'share it', 'with everyone.'] }
+          : { en: 'Thank you. I will keep it in my bag.', ko: '고마워요. 제 가방에 간직할게요.', chunks: ['Thank you.', 'I will', 'keep it', 'in my bag.'] };
+      },
+      get choices() { return [this.target.en]; },
+      handle(s) {
+        if (!has(s, 'thank')) { coach('Start with “Thank you.”', this.target.chunks); return true; }
+        if (!(has(s, 'share') || has(s, 'everyone') || has(s, 'keep'))) { coach('Say what you want to do with it.', this.target.chunks); return true; }
+        st.golden = true; inv();
+        if (st.shared) {
+          add('good', '🎉 The village has a big banana party! You are a kind traveler. <br><b>나눔 엔딩</b>', { speak: 'The village has a big banana party! You are a kind traveler.' });
+        } else {
+          add('good', '🌙 You found the golden banana. But you walked alone. <br><b>혼자 간직한 엔딩</b> — 다른 선택도 해 보세요!', { speak: 'You found the golden banana. But you walked alone.' });
+        }
+        go('end');
+        return true;
+      }
+    },
+    end: {
+      room: 5,
+      target: { en: 'The end. Play again?', ko: '“↺ 처음부터”를 눌러 다른 엔딩을 찾아보세요.', chunks: ['The end.'] },
+      choices: [],
+      handle() { add('coach', '모험이 끝났어요. “↺ 처음부터”를 눌러 다른 선택을 해 보세요.'); return true; }
+    }
+  };
+
+  function npc(who, line) { add('npc', `<span class="en">${line}</span>`, { who, speak: line }); speak(line); }
+  function good(line) { add('good', `<span class="en">${line}</span>`, { speak: line }); setTimeout(() => speak(line), 50); }
+  function coach(text, chunks) {
+    add('coach', `${text}<br>${chunkHtml(chunks)}`, { speak: chunks.join(' ') });
+    speakChunks(chunks);
+  }
+
+  function inv() {
+    $('#invBanana').textContent = st.bananas + (st.golden ? ' + 🏆' : '');
+    $('#invMap').hidden = !st.map;
+  }
+  function render() {
+    const n = NODES[node];
+    [...$('#progress').children].forEach((el, i) => {
+      el.className = i < n.room ? 'done' : i === n.room ? 'on' : '';
+    });
+    const t = n.target;
+    targetEl.innerHTML = `<span class="en">${t.en}</span><span class="ko">${t.ko}</span>`;
+    choicesEl.innerHTML = '';
+    (n.choices || []).forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice en'; b.textContent = c;
+      b.onclick = () => { input.value = c; input.focus(); };
+      choicesEl.appendChild(b);
+    });
+  }
+  function go(next, runEnter = true) {
+    node = next;
+    const n = NODES[node];
+    if (runEnter && n.enter) setTimeout(() => { n.enter(); render(); }, 900);
+    else render();
+    return true;
+  }
+
+  function submit(text) {
+    text = text.trim();
+    if (!text) return;
+    add('me', text);
+    const n = NODES[node];
+    if (hasHangul(text)) {
+      coach('Say it in English.', n.target.chunks);
+      return;
+    }
+    const s = norm(text);
+    if (!n.handle(s)) coach('Try this. Listen and repeat!', n.target.chunks);
+  }
+
+  function start() {
+    st = { bananas: 0, map: false, shared: null, golden: false };
+    log.innerHTML = '';
+    inv();
+    node = 'dock';
+    NODES.dock.enter(); render();
+  }
+
+  $('#form').addEventListener('submit', e => { e.preventDefault(); submit(input.value); input.value = ''; });
+  $('#hintBtn').onclick = () => coach('Listen. Chunk by chunk.', NODES[node].target.chunks);
+  $('#restartBtn').onclick = start;
+
+  // ---------- speech recognition ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $('#mic');
+  if (!SR) {
+    mic.title = '이 브라우저는 음성 인식을 지원하지 않아요. 입력으로 진행해 주세요.';
+    mic.style.opacity = .4;
+    mic.onclick = () => add('coach', '이 브라우저에서는 음성 인식을 쓸 수 없어요. 입력칸에 써서 진행해 주세요.');
+  } else {
+    let rec = null;
+    mic.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      mic.classList.add('rec');
+      rec.onresult = e => submit(e.results[0][0].transcript);
+      rec.onerror = () => add('coach', '음성을 듣지 못했어요. 다시 시도하거나 입력해 주세요.');
+      rec.onend = () => { mic.classList.remove('rec'); rec = null; };
+      rec.start();
+    };
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
