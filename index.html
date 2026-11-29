@@ -655,24 +655,78 @@ footer{padding:40px 0;text-align:center;color:var(--ink-2);font-size:.85rem}
   $('#restartBtn').onclick = start;
 
   // ---------- speech recognition ----------
+  // 1) Claude 아티팩트 뷰어에서는 dictation 기능을 사용합니다.
+  // 2) 그 밖의 Chrome/Edge에서는 브라우저 음성 인식(Web Speech API)을 사용합니다.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = $('#mic');
-  if (!SR) {
-    mic.title = '이 브라우저는 음성 인식을 지원하지 않아요. 입력으로 진행해 주세요.';
+  let dict = null, dictDisabled = false, rec = null;
+  let heard = '', autoStop = null;
+
+  function noMic(msg) {
     mic.style.opacity = .4;
-    mic.onclick = () => add('coach', '이 브라우저에서는 음성 인식을 쓸 수 없어요. 입력칸에 써서 진행해 주세요.');
-  } else {
-    let rec = null;
-    mic.onclick = () => {
-      if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
-      mic.classList.add('rec');
-      rec.onresult = e => submit(e.results[0][0].transcript);
-      rec.onerror = () => add('coach', '음성을 듣지 못했어요. 다시 시도하거나 입력해 주세요.');
-      rec.onend = () => { mic.classList.remove('rec'); rec = null; };
-      rec.start();
-    };
+    mic.title = msg;
   }
+  if (!SR) noMic('이 브라우저는 음성 인식을 지원하지 않아요. 입력으로 진행해 주세요.');
+
+  // Claude 뷰어의 dictation (없으면 null)
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('dictation').then(d => {
+      if (!d) return;
+      dict = d;
+      mic.style.opacity = 1;
+      mic.title = '영어로 말하기 (한 문장 말하면 자동으로 보내요)';
+      d.onPartial(({ text }) => { input.value = (heard + ' ' + text).trim(); });
+      d.onFinal(({ text }) => {
+        heard = (heard + text).trim();
+        input.value = heard;
+        clearTimeout(autoStop);
+        autoStop = setTimeout(() => d.stop().catch(() => {}), 1200);
+      });
+      d.onState(({ state, reason }) => {
+        mic.classList.toggle('rec', state === 'starting' || state === 'listening');
+        if (state !== 'idle') return;
+        clearTimeout(autoStop);
+        const said = heard.trim(); heard = '';
+        if (said) { input.value = ''; submit(said); }
+        if (reason === 'unavailable') { dictDisabled = true; noMic('이 화면에서는 음성 인식을 쓸 수 없어요.'); }
+        else if (reason === 'not_granted') { dictDisabled = true; noMic('마이크 권한이 꺼져 있어요. 아티팩트의 권한 메뉴에서 켤 수 있어요.'); }
+        else if (reason === 'rate_limited') add('coach', '잠시 후 다시 🎙️를 눌러 주세요.');
+        else if (reason === 'upstream_error') add('coach', '음성을 듣지 못했어요. 다시 시도하거나 입력해 주세요.');
+      });
+    }).catch(() => {});
+  }
+
+  mic.onclick = () => {
+    if (dict && !dictDisabled) {
+      if (dict.active()) { dict.stop().catch(() => {}); return; }
+      heard = '';
+      // start()는 클릭 직후 동기적으로 호출해야 합니다.
+      dict.start({ language: 'en' }).catch(err => {
+        const code = err && err.code;
+        if (code === 'not_granted') { dictDisabled = true; noMic('마이크 권한이 꺼져 있어요.'); add('coach', '마이크 권한이 없어서 입력칸으로 진행할게요.'); }
+        else if (code === 'unavailable') { dictDisabled = true; noMic('이 화면에서는 음성 인식을 쓸 수 없어요.'); add('coach', '이 화면에서는 음성 인식을 쓸 수 없어요. 입력칸에 써서 진행해 주세요.'); }
+      });
+      return;
+    }
+    if (!SR) { add('coach', '이 브라우저에서는 음성 인식을 쓸 수 없어요. 입력칸에 써서 진행해 주세요.'); return; }
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+    mic.classList.add('rec');
+    let finalText = '';
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+      }
+      input.value = (finalText + interim).trim();
+    };
+    rec.onerror = e => add('coach', e.error === 'not-allowed' ? '마이크 권한을 허용해 주세요. 주소창의 자물쇠 아이콘에서 바꿀 수 있어요.' : '음성을 듣지 못했어요. 다시 시도하거나 입력해 주세요.');
+    rec.onend = () => {
+      mic.classList.remove('rec'); rec = null;
+      if (finalText.trim()) { input.value = ''; submit(finalText); }
+    };
+    rec.start();
+  };
 
   start();
 })();
